@@ -13,12 +13,15 @@ import {
 } from "react-icons/fa";
 import { MdShoppingBasket } from "react-icons/md";
 import { FiEye, FiEyeOff } from "react-icons/fi";
+import { authClient } from "@/lib/auth-client";
+import { toast } from "react-toastify";
+import { useRouter } from "next/navigation";
 
 const RegisterPage = () => {
   const [showPassword, setShowPassword] = useState(false);
-
+const router=useRouter()
   // Register Function
-  const handleRegisterButton = (
+  const handleRegisterButton =async (
     e: React.FormEvent<HTMLFormElement>
   ) => {
     e.preventDefault();
@@ -34,7 +37,19 @@ const RegisterPage = () => {
       image: string;
       role: string;
     };
-
+    console.log("user", user);
+    const { data, error } = await authClient.signUp.email({
+      ...user,
+           callbackURL: "/"
+    })
+    if (data) { 
+      console.log(data)
+      toast.success(`${user.name} user successfully register!! `)
+    router.push("/login")
+    }
+    if (error) { 
+      console.log(error)
+    }
     // Name Validation
     if (!user.name.trim()) {
       alert("Please enter your name");
@@ -197,9 +212,10 @@ const RegisterPage = () => {
                     className="ml-2 text-gray-400 transition hover:text-[#237A45]"
                   >
                     {showPassword ? (
-                      <FiEyeOff size={20} />
-                    ) : (
                       <FiEye size={20} />
+                     
+                    ) : (
+                       <FiEyeOff size={20} />
                     )}
                   </button>
 

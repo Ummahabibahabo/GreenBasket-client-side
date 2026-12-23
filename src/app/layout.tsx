@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import NavbarPage from "./components/Navbar/page";
+import { ToastContainer } from "react-toastify";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,6 +35,7 @@ export default function RootLayout({
         <main className="mx-auto min-h-screen max-w-7xl px-5 py-6 lg:px-8">
           {children}
         </main>
+        <ToastContainer></ToastContainer>
       </body>
     </html>
   );
