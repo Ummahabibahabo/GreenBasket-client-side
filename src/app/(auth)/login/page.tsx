@@ -15,32 +15,48 @@ import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 
 const LoginPage = () => {
-  const router=useRouter()
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
-  const handleLoginButton = async (e:React.FormEvent<HTMLFormElement>) => { 
+
+  const handleLoginButton = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
     e.preventDefault();
+
     const formData = new FormData(e.currentTarget);
-    const user = Object.fromEntries(formData.entries()) as { name: string;
+
+    const user = Object.fromEntries(formData.entries()) as {
       email: string;
-      password: string; }
-    console.log("user", user);
+      name: string;
+      password: string;
+    };
+
     const { data, error } = await authClient.signIn.email({
       ...user,
-      callbackURL:"/"
-    })
-  if (data) { 
-      console.log(data)
-      toast.success(`${user.name} user successfully register!! `)
-    router.push("/login")
+      callbackURL: "/",
+    });
+
+    if (data) {
+      toast.success(`${user.name} successfully login`);
+      router.push("/");
+      router.refresh()
     }
-    if (error) { 
-      console.log(error)
+
+    if (error) {
+      console.log(error);
+      toast.error(error.message || "Login failed!");
     }
+  };
+const handleGoogleBtn = async () => { 
+    const data = await authClient.signIn.social({
+      provider: "google"
+    });
+    console.log("google data",data)
   }
   return (
-    <div className="flex min-h-[85vh] items-center justify-center bg-[#FAF9F2] px-4 py-10">
+    <div className="flex min-h-[85vh] items-center justify-center bg-[#FAF9F2] dark:bg-[#111C15] px-4 py-10 transition-colors duration-300">
 
-      <div className="w-full max-w-xl overflow-hidden rounded-3xl border border-green-100 bg-white shadow-xl">
+      <div className="w-full max-w-xl overflow-hidden rounded-3xl border border-green-100 dark:border-[#344A39] bg-white dark:bg-[#1B2A20] shadow-xl transition-colors duration-300">
 
         {/* Header */}
         <div className="bg-[#205D37] px-6 py-8 text-center sm:px-10">
@@ -70,20 +86,20 @@ const LoginPage = () => {
 
             {/* Email */}
             <div>
-              <label className="mb-2 block text-sm font-bold text-[#205D37]">
+              <label className="mb-2 block text-sm font-bold text-[#205D37] dark:text-green-300">
                 Email Address
               </label>
 
-              <div className="flex items-center rounded-xl border border-gray-200 bg-[#FAF9F2] px-4 transition focus-within:border-[#237A45] focus-within:ring-2 focus-within:ring-green-100">
+              <div className="flex items-center rounded-xl border border-gray-200 dark:border-[#405644] bg-[#FAF9F2] dark:bg-[#24372A] px-4 transition focus-within:border-[#237A45] focus-within:ring-2 focus-within:ring-green-100 dark:focus-within:ring-green-900">
 
-                <FaEnvelope className="text-[#237A45]" />
+                <FaEnvelope className="text-[#237A45] dark:text-green-400" />
 
                 <input
                   type="email"
                   name="email"
                   required
                   placeholder="example@gmail.com"
-                  className="w-full bg-transparent px-3 py-3.5 text-sm text-gray-700 outline-none placeholder:text-gray-400"
+                  className="w-full bg-transparent px-3 py-3.5 text-sm text-gray-700 dark:text-gray-100 outline-none placeholder:text-gray-400 dark:placeholder:text-gray-500"
                 />
 
               </div>
@@ -91,33 +107,32 @@ const LoginPage = () => {
 
             {/* Password */}
             <div>
-              <label className="mb-2 block text-sm font-bold text-[#205D37]">
+              <label className="mb-2 block text-sm font-bold text-[#205D37] dark:text-green-300">
                 Password
               </label>
 
-              <div className="flex items-center rounded-xl border border-gray-200 bg-[#FAF9F2] px-4 transition focus-within:border-[#237A45] focus-within:ring-2 focus-within:ring-green-100">
+              <div className="flex items-center rounded-xl border border-gray-200 dark:border-[#405644] bg-[#FAF9F2] dark:bg-[#24372A] px-4 transition focus-within:border-[#237A45] focus-within:ring-2 focus-within:ring-green-100 dark:focus-within:ring-green-900">
 
-                <FaLock className="text-[#237A45]" />
+                <FaLock className="text-[#237A45] dark:text-green-400" />
 
                 <input
                   type={showPassword ? "text" : "password"}
                   name="password"
                   required
                   placeholder="Enter your password"
-                  className="w-full bg-transparent px-3 py-3.5 text-sm text-gray-700 outline-none placeholder:text-gray-400"
+                  className="w-full bg-transparent px-3 py-3.5 text-sm text-gray-700 dark:text-gray-100 outline-none placeholder:text-gray-400 dark:placeholder:text-gray-500"
                 />
 
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="ml-2 text-gray-400 transition hover:text-[#237A45]"
+                  className="ml-2 text-gray-400 dark:text-gray-300 transition hover:text-[#237A45] dark:hover:text-green-400"
                 >
                   {showPassword ? (
-                     <FiEye size={20} />
-                  ): (
+                    <FiEye size={20} />
+                  ) : (
                     <FiEyeOff size={20} />
-                   
                   )}
                 </button>
 
@@ -128,7 +143,7 @@ const LoginPage = () => {
             <div className="flex justify-end">
               <Link
                 href="/forgot-password"
-                className="text-sm font-semibold text-[#237A45] transition hover:text-[#E69B32]"
+                className="text-sm font-semibold text-[#237A45] dark:text-green-400 transition hover:text-[#E69B32]"
               >
                 Forgot Password?
               </Link>
@@ -136,43 +151,45 @@ const LoginPage = () => {
 
             {/* Login Button */}
             <button
-              type="submit"
-              className="w-full rounded-xl bg-[#237A45] py-4 text-sm font-bold text-white shadow-md transition duration-300 hover:-translate-y-0.5 hover:bg-[#174D2D] hover:shadow-lg"
-            >
-              Login
-            </button>
+           
+  type="submit"
+  className="w-full rounded-xl bg-[#237A45] dark:bg-[#1B2A20] border border-transparent dark:border-[#4ADE80] py-4 text-sm font-bold text-white shadow-md transition duration-300 hover:-translate-y-0.5 hover:bg-[#174D2D] dark:hover:bg-[#24372A] hover:shadow-lg"
+>
+  Login
+</button>
 
           </form>
 
           {/* Divider */}
           <div className="my-6 flex items-center gap-4">
 
-            <div className="h-px flex-1 bg-gray-200" />
+            <div className="h-px flex-1 bg-gray-200 dark:bg-[#405644]" />
 
-            <span className="text-xs font-semibold text-gray-400">
+            <span className="text-xs font-semibold text-gray-400 dark:text-gray-500">
               OR LOGIN WITH
             </span>
 
-            <div className="h-px flex-1 bg-gray-200" />
+            <div className="h-px flex-1 bg-gray-200 dark:bg-[#405644]" />
 
           </div>
 
           {/* Google Button */}
           <button
             type="button"
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white py-3.5 text-sm font-bold text-gray-700 transition duration-300 hover:border-[#237A45] hover:bg-[#FAF9F2]"
+            onClick={handleGoogleBtn}
+            className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 dark:border-[#405644] bg-white dark:bg-[#24372A] py-3.5 text-sm font-bold text-gray-700 dark:text-gray-100 transition duration-300 hover:border-[#237A45] hover:bg-[#FAF9F2] dark:hover:bg-[#2B4231]"
           >
             <FaGoogle className="text-lg text-[#DB4437]" />
             Continue with Google
           </button>
 
           {/* Register Link */}
-          <p className="mt-7 text-center text-sm text-gray-500">
+          <p className="mt-7 text-center text-sm text-gray-500 dark:text-gray-400">
             Don't have an account?{" "}
 
             <Link
               href="/register"
-              className="font-bold text-[#237A45] transition hover:text-[#E69B32]"
+              className="font-bold text-[#237A45] dark:text-green-400 transition hover:text-[#E69B32]"
             >
               Register here
             </Link>
@@ -181,8 +198,8 @@ const LoginPage = () => {
         </div>
 
         {/* Footer */}
-        <div className="border-t border-green-100 bg-[#FAF9F2] px-5 py-4 text-center">
-          <p className="text-xs font-medium text-gray-500">
+        <div className="border-t border-green-100 dark:border-[#344A39] bg-[#FAF9F2] dark:bg-[#17251B] px-5 py-4 text-center">
+          <p className="text-xs font-medium text-gray-500 dark:text-gray-400">
             Freshness at Your Doorstep | GreenBasket © 2026
           </p>
         </div>
