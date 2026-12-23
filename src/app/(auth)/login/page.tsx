@@ -142,7 +142,7 @@ const handleGoogleBtn = async () => {
             {/* Forgot Password */}
             <div className="flex justify-end">
               <Link
-                href="/forgot-password"
+                href="/forgetPassword"
                 className="text-sm font-semibold text-[#237A45] dark:text-green-400 transition hover:text-[#E69B32]"
               >
                 Forgot Password?

@@ -1,7 +1,10 @@
-export interface User  {
-    name: string;
-    email: string;
-    password: string;
-    role: " user"|"manager";
-    image:string
-}
+
+
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: TUser;
+  image?: string;
+};
+export type TUser = "manager" | "user" | "admin";

@@ -1,20 +1,24 @@
 
 "use client";
 
+import { Sun, Moon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { FaShoppingCart } from "react-icons/fa";
-import { FiMenu, FiX, FiMoon, FiSun } from "react-icons/fi";
+import { IoClose, IoMenuSharp } from "react-icons/io5";
+import { FaShoppingBasket, FaShoppingCart } from "react-icons/fa";
+import { authClient } from "@/lib/auth-client";
+import { usePathname } from "next/navigation";
 import UserInfoPage from "./userInfo";
 
 const NavbarPage = () => {
+  const pathname = usePathname();
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState("light");
 
-  const navLinks = [
-    { name: "Home", path: "/" },
-    { name: "Shop", path: "/shop" },
-  ];
+  const { data: session, isPending } = authClient.useSession();
+
+  const user = session?.user;
 
   // Mobile Menu
   const handleMenuBtn = () => {
@@ -35,147 +39,189 @@ const NavbarPage = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-gray-200 bg-white transition-colors duration-300 dark:border-[#344A39] dark:bg-[#17251B]">
+    <header className="w-full border-b border-[#E8EDE7] bg-white transition-colors duration-300 dark:border-[#344A39] dark:bg-[#17251B]">
 
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
+      <div className="relative mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+
+        {/* Mobile Menu Button */}
+        <button
+          type="button"
+          className="shrink-0 text-[#237A45] dark:text-white md:hidden"
+          onClick={handleMenuBtn}
+          aria-label="Toggle menu"
+        >
+          {menuOpen ? (
+            <IoClose className="text-2xl" />
+          ) : (
+            <IoMenuSharp className="text-2xl" />
+          )}
+        </button>
 
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2">
-
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#237A45] text-white shadow-sm transition duration-300 hover:bg-[#205D37]">
-            <FaShoppingCart size={23} />
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-1.5 sm:gap-2"
+          onClick={() => setMenuOpen(false)}
+        >
+          <div className="rounded-xl bg-[#237A45] p-3 text-white shadow-sm">
+            <FaShoppingBasket size={22} />
           </div>
 
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-              Green<span className="text-[#E69B32]">Basket</span>
-            </h1>
+            <h2 className="text-xl font-extrabold leading-none text-[#263D2F] dark:text-white">
+              Green
+            </h2>
 
-            <p className="text-[10px] font-bold tracking-widest text-gray-500 dark:text-gray-400">
-              FRESHNESS AT YOUR DOORSTEP
+            <h2 className="text-xl font-extrabold leading-none text-[#237A45]">
+              Basket
+            </h2>
+
+            <p className="mt-1 text-[10px] tracking-[2px] text-[#829084] dark:text-gray-400">
+              FRESH & ORGANIC
             </p>
           </div>
-
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden items-center gap-6 lg:flex">
+        <nav className="hidden items-center gap-10 md:flex">
 
-          {navLinks.map((link) => (
+          <Link
+            href="/"
+            className={`text-sm font-medium transition ${
+              pathname === "/"
+                ? "text-[#237A45] underline underline-offset-8"
+                : "text-[#555F57] hover:text-[#237A45] dark:text-gray-200"
+            }`}
+          >
+            Home
+          </Link>
+
+          <Link
+            href="/shop"
+            className={`text-sm font-medium transition ${
+              pathname === "/shop"
+                ? "text-[#237A45] underline underline-offset-8"
+                : "text-[#555F57] hover:text-[#237A45] dark:text-gray-200"
+            }`}
+          >
+            Shop
+          </Link>
+
+          {!isPending && user && (
             <Link
-              key={link.path}
-              href={link.path}
-              className="rounded-full px-5 py-2.5 text-sm font-semibold text-gray-700 transition-all duration-300 hover:bg-[#E5F1E7] hover:text-[#237A45] dark:text-gray-200 dark:hover:bg-[#2B4231] dark:hover:text-green-300"
+              href="/dashboard"
+              className={`text-sm font-medium transition ${
+                pathname.startsWith("/dashboard")
+                  ? "text-[#237A45] underline underline-offset-8"
+                  : "text-[#555F57] hover:text-[#237A45] dark:text-gray-200"
+              }`}
             >
-              {link.name}
+              Dashboard
             </Link>
-          ))}
+          )}
 
-        </div>
+        </nav>
 
-        {/* Desktop Right Side */}
-        <div className="hidden items-center gap-4 lg:flex">
+        {/* Right Side */}
+        <div className="flex shrink-0 items-center gap-3 sm:gap-5">
 
           {/* Theme Toggle */}
           <button
             type="button"
             onClick={handleThemeToggle}
+            className="text-[#237A45] transition hover:text-[#205D37] dark:text-yellow-400"
             aria-label="Toggle theme"
-            className="rounded-full bg-[#F3F7F3] p-3 text-[#237A45] transition-all duration-300 hover:bg-[#E5F1E7] dark:bg-[#2B4231] dark:text-yellow-300 dark:hover:bg-[#38563F]"
           >
             {theme === "light" ? (
-              <FiMoon size={21} />
+              <Moon size={20} />
             ) : (
-              <FiSun size={21} />
+              <Sun size={20} />
             )}
           </button>
 
-          {/* Cart Button */}
-          <button
-            type="button"
-            className="relative rounded-full bg-[#F3F7F3] p-3 text-[#237A45] shadow-sm transition-all duration-300 hover:bg-[#237A45] hover:text-white dark:bg-[#2B4231] dark:text-green-300"
+          {/* Cart */}
+          <Link
+            href="/cart"
+            className="relative text-[#237A45] transition hover:text-[#205D37] dark:text-green-300"
+            aria-label="Shopping cart"
           >
-            <FaShoppingCart size={21} />
+            <FaShoppingCart size={20} />
 
-            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E69B32] px-1 text-xs font-bold text-white">
+            <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E69B32] px-1 text-[10px] font-bold text-white">
               0
             </span>
-          </button>
+          </Link>
 
-          {/* Login & Register */}
-          <UserInfoPage />
-
-        </div>
-
-        {/* Mobile Buttons */}
-        <div className="flex items-center gap-2 lg:hidden">
-
-          {/* Theme Toggle */}
-          <button
-            type="button"
-            onClick={handleThemeToggle}
-            aria-label="Toggle theme"
-            className="rounded-lg bg-[#F3F7F3] p-2.5 text-[#237A45] transition-colors duration-300 dark:bg-[#2B4231] dark:text-yellow-300"
-          >
-            {theme === "light" ? (
-              <FiMoon size={21} />
-            ) : (
-              <FiSun size={21} />
-            )}
-          </button>
-
-          {/* Menu Toggle */}
-          <button
-            type="button"
-            onClick={handleMenuBtn}
-            className="rounded-lg bg-[#F3F7F3] p-2.5 text-[#237A45] transition-colors duration-300 dark:bg-[#2B4231] dark:text-white"
-            aria-label="Toggle navigation menu"
-          >
-            {menuOpen ? <FiX size={24} /> : <FiMenu size={24} />}
-          </button>
+          {/* User Information */}
+          <div className="hidden sm:block">
+            <UserInfoPage />
+          </div>
 
         </div>
 
-      </nav>
+        {/* Mobile Navigation */}
+        {menuOpen && (
+          <nav className="absolute left-4 right-4 top-full z-50 mt-2 flex flex-col items-start gap-3 rounded-xl border border-[#E8EDE7] bg-white p-5 shadow-lg dark:border-[#344A39] dark:bg-[#17251B] md:hidden">
 
-      {/* Mobile Menu */}
-      {menuOpen && (
-        <div className="border-t border-gray-200 bg-white px-5 py-5 shadow-lg transition-colors duration-300 dark:border-[#344A39] dark:bg-[#17251B] lg:hidden">
+            <Link
+              href="/"
+              onClick={() => setMenuOpen(false)}
+              className={`w-full rounded-xl px-3 py-2 text-sm font-medium transition ${
+                pathname === "/"
+                  ? "bg-[#237A45] text-white"
+                  : "text-[#555F57] hover:bg-[#E5F1E7] hover:text-[#237A45] dark:text-gray-200 dark:hover:bg-[#2B4231]"
+              }`}
+            >
+              Home
+            </Link>
 
-          <div className="flex flex-col gap-2">
+            <Link
+              href="/shop"
+              onClick={() => setMenuOpen(false)}
+              className={`w-full rounded-xl px-3 py-2 text-sm font-medium transition ${
+                pathname === "/shop"
+                  ? "bg-[#237A45] text-white"
+                  : "text-[#555F57] hover:bg-[#E5F1E7] hover:text-[#237A45] dark:text-gray-200 dark:hover:bg-[#2B4231]"
+              }`}
+            >
+              Shop
+            </Link>
 
-            {/* Navigation Links */}
-            {navLinks.map((link) => (
+            {!isPending && user && (
               <Link
-                key={link.path}
-                href={link.path}
+                href="/dashboard"
                 onClick={() => setMenuOpen(false)}
-                className="rounded-lg px-4 py-3 text-sm font-semibold text-gray-700 transition-all duration-300 hover:bg-[#E5F1E7] hover:text-[#237A45] dark:text-gray-200 dark:hover:bg-[#2B4231] dark:hover:text-green-300"
+                className={`w-full rounded-xl px-3 py-2 text-sm font-medium transition ${
+                  pathname.startsWith("/dashboard")
+                    ? "bg-[#237A45] text-white"
+                    : "text-[#555F57] hover:bg-[#E5F1E7] hover:text-[#237A45] dark:text-gray-200 dark:hover:bg-[#2B4231]"
+                }`}
               >
-                {link.name}
+                Dashboard
               </Link>
-            ))}
+            )}
 
             {/* Mobile Cart */}
-            <button
-              type="button"
-              className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-gray-700 transition-all duration-300 hover:bg-[#E5F1E7] dark:text-gray-200 dark:hover:bg-[#2B4231]"
+            <Link
+              href="/cart"
+              onClick={() => setMenuOpen(false)}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-[#555F57] transition hover:bg-[#E5F1E7] hover:text-[#237A45] dark:text-gray-200 dark:hover:bg-[#2B4231]"
             >
-              <FaShoppingCart size={19} />
-              Cart (0)
-            </button>
+              <FaShoppingCart size={17} />
+              Shopping Cart (0)
+            </Link>
 
-            {/* Login & Register */}
-            <div className="mt-4">
+            {/* Mobile User Information */}
+            <div className="w-full border-t border-[#E8EDE7] pt-3 dark:border-[#344A39]">
               <UserInfoPage
                 onNavigate={() => setMenuOpen(false)}
               />
             </div>
 
-          </div>
-        </div>
-      )}
+          </nav>
+        )}
 
+      </div>
     </header>
   );
 };
