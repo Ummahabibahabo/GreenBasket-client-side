@@ -8,3 +8,15 @@ export type User = {
   image?: string;
 };
 export type TUser = "manager" | "user" | "admin";
+export type Product = {
+  productName: string;
+  storeName: string;
+  category: string;
+  regularPrice: number;
+  discountPercentage: number|"";
+  discountedPrice: number |"";
+  unit: string;
+  stockQuantity: number;
+  description: string;
+  image: string;
+};

@@ -148,10 +148,14 @@ const DashboardNavbar = ({ user }: { user: User }) => {
           <div className="hidden sm:flex items-center gap-3 rounded-xl border border-green-100 bg-green-50/70 px-3 py-2 dark:border-gray-700 dark:bg-gray-800">
 
             <div className="relative flex h-9 w-9 items-center justify-center rounded-full bg-green-700 text-white font-bold uppercase">
-              {currentUser.name?.charAt(0) || "U"}
+  <img
+    src={currentUser.image}
+    alt="User"
+    className="h-full w-full rounded-full object-cover"
+  />
 
-              <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-green-500 dark:border-gray-800" />
-            </div>
+  <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-green-500 dark:border-gray-800" />
+</div>
 
             <div className="flex flex-col">
               <span className="max-w-[130px] truncate text-sm font-semibold text-[#123D32] dark:text-white">
