@@ -50,11 +50,11 @@ const ShopCardPage = ({ item }: { item: Product }) => {
             ৳{item.discountedPrice}
           </span>
 
-          {item.discountPercentage > 0 && (
-            <span className="text-sm text-gray-400 line-through">
-              ৳{item.regularPrice}
-            </span>
-          )}
+         {Number(item.discountPercentage) > 0 && (
+  <span className="text-sm text-gray-400 line-through">
+    ৳{item.regularPrice}
+  </span>
+)}
 
           <span className="text-xs text-gray-400">
             / {item.unit}

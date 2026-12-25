@@ -334,12 +334,12 @@ const AddProductPage = () => {
               className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none bg-gray-100 text-green-700 font-semibold cursor-not-allowed"
             />
 
-            {discountedPrice !== null && regularPrice !== "" && (
-              <p className="text-sm text-green-700 mt-2">
-                You save ৳
-                {(regularPrice - discountedPrice).toFixed(2)}
-              </p>
-            )}
+           {discountedPrice !== "" && regularPrice !== "" && (
+  <p className="text-sm text-green-700 mt-2">
+    You save ৳
+    {(regularPrice - discountedPrice).toFixed(2)}
+  </p>
+)}
           </div>
 
           {/* Product Unit */}
