@@ -140,8 +140,7 @@ const NavbarPage = () => {
           </button>
 
           {/* Cart */}
-          <Link
-            href="/cart"
+          <button
             className="relative text-[#237A45] transition hover:text-[#205D37] dark:text-green-300"
             aria-label="Shopping cart"
           >
@@ -150,7 +149,7 @@ const NavbarPage = () => {
             <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E69B32] px-1 text-[10px] font-bold text-white">
               0
             </span>
-          </Link>
+          </button>
 
           {/* User Information */}
           <div className="hidden sm:block">
