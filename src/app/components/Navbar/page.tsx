@@ -201,14 +201,13 @@ const NavbarPage = () => {
             )}
 
             {/* Mobile Cart */}
-            <Link
-              href="/cart"
+            <button
               onClick={() => setMenuOpen(false)}
               className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-[#555F57] transition hover:bg-[#E5F1E7] hover:text-[#237A45] dark:text-gray-200 dark:hover:bg-[#2B4231]"
             >
               <FaShoppingCart size={17} />
               Shopping Cart (0)
-            </Link>
+            </button>
 
             {/* Mobile User Information */}
             <div className="w-full border-t border-[#E8EDE7] pt-3 dark:border-[#344A39]">
