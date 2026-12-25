@@ -9,6 +9,7 @@ export type User = {
 };
 export type TUser = "manager" | "user" | "admin";
 export type Product = {
+  _id: string;
   productName: string;
   storeName: string;
   category: string;
