@@ -8,7 +8,7 @@ const client = new MongoClient(process.env.MONGO_DB_URL as string);
 const db = client.db("greenBasketDb");
 
 export const auth = betterAuth({
-  
+
   trustedOrigins: [
     "http://localhost:3000",
     "https://greenbasket-client-side.vercel.app",
@@ -35,6 +35,13 @@ export const auth = betterAuth({
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID as string,
       clientSecret: process.env.GOOGLE_SECRET_ID as string,
+    },
+  },
+
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google"],
     },
   },
 
