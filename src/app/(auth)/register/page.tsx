@@ -77,7 +77,7 @@ const RegisterPage = () => {
 
     if (data) {
       toast.success(`${user.name} registered successfully!`);
-      router.push("/login");
+      router.push("/");
       router.refresh()
     }
 
