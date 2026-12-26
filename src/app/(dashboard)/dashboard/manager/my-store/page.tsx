@@ -2,7 +2,7 @@
 import { Product } from "@/app/components/type";
 import { ManagersOwnProduct } from "@/lib/action/manager";
 import Image from "next/image";
-import { FiTrash2, FiPackage, FiShoppingBag } from "react-icons/fi";
+import {  FiPackage, FiShoppingBag } from "react-icons/fi";
 import EditPage from "./edit";
 import DeletePage from "./delete";
 
