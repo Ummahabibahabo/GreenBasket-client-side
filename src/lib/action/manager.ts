@@ -30,7 +30,7 @@ export const ManagersOwnProduct = async () => {
 }
 // edit for manager's my store data
 export const editProductPage = async (data:Product) => { 
-const res=await fetch(`${process.env.BASE_URL}/update-product/${data._id}`, {
+const res=await fetch(`${process.env.BACKEND_URL}/update-product/${data._id}`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
