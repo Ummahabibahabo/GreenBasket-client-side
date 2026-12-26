@@ -134,23 +134,20 @@ const EditPage = ({ product }: { product: Product }) => {
       description: formData.get("description") as string,
     };
 
-    console.log(updateProduct);
+const result = await editProductPage(updateProduct);
 
-    const result = await editProductPage(updateProduct);
+console.log("editProduct", result);
 
-    console.log("editProduct", result);
+if (result?.modifiedCount > 0) {
+  toast.success(`${updateProduct.productName} successfully updated!`);
 
-    if (result?.modifiedCount > 0) {
-      toast.success(
-        `${updateProduct.productName} successfully updated!`
-      );
-
-      router.push("/dashboard/manager/my-store");
-    } else if (result?.matchedCount > 0) {
-      toast.info("No changes were made to the product.");
-    } else {
-      toast.error("Product update failed!");
-    }
+ router.push("/dashboard/manager/my-store");
+  router.refresh();
+} else if (result?.matchedCount > 0) {
+  toast.info("No changes were made to the product.");
+} else {
+  toast.error("Product update failed!");
+}
   };
 
   return (
