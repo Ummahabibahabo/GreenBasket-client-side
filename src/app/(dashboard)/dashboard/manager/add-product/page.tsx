@@ -4,6 +4,7 @@
 import { Product } from "@/app/components/type";
 import { addProduct } from "@/lib/action/manager";
 import { uploadImage } from "@/lib/action/uploadImage";
+import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import {
@@ -20,6 +21,9 @@ import {
 import { toast } from "react-toastify";
 
 const AddProductPage = () => {
+   const { data: session } = authClient.useSession();
+  const user = session?.user;
+  console.log(user)
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [regularPrice, setRegularPrice] = useState<number | "">("");
   const [discountPercentage, setDiscountPercentage] = useState<number | "">("");
@@ -112,14 +116,24 @@ const AddProductPage = () => {
   const productData: Product = {
   productName: formData.get("productName") as string,
   storeName: formData.get("storeName") as string,
-  category: formData.get("category") as string,
+    category: formData.get("category") as string,
+  
   regularPrice,
   discountPercentage,
   discountedPrice,
   unit: formData.get("unit") as string,
   stockQuantity: Number(formData.get("stockQuantity")),
   description: formData.get("description") as string,
-  image,
+    image,
+  managerID: user?.id as string,
+  managerName: user?.name as string,
+  managerEmail: user?.email as string,
+    managerImage: user?.image as string,
+    createdAt: new Date().toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "long",
+      year:"numeric"
+    }),
 };
 
     const response = await addProduct(productData);
@@ -130,7 +144,7 @@ const AddProductPage = () => {
     }
     console.log(response)
   };
-
+ 
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8">
 

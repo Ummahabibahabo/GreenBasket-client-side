@@ -2,7 +2,9 @@
 "use server";
 
 import { Product } from "@/app/components/type";
-
+import { auth } from "../auth";
+import { headers } from "next/headers";
+// get all products
 export const addProduct = async (data: Product) => {
   const res = await fetch(`${process.env.BACKEND_URL}/add-product`, {
     method: "POST",
@@ -14,3 +16,15 @@ export const addProduct = async (data: Product) => {
 
   return res.json();
 };
+
+// get product by email
+
+export const ManagersOwnProduct = async () => { 
+ const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  const user = session?.user;
+  const email = user?.email;
+  const res = await fetch(`${process.env.BACKEND_URL}/product/${email}`)
+  return res.json()
+}

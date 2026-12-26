@@ -2,7 +2,7 @@
 import { Product } from "../components/type";
 import Image from "next/image";
 import Link from "next/link";
-import { FiShoppingBag, FiArrowRight } from "react-icons/fi";
+import { FiShoppingBag, FiArrowRight, FiMapPin } from "react-icons/fi";
 
 const ShopCardPage = ({ item }: { item: Product }) => {
   return (
@@ -32,9 +32,13 @@ const ShopCardPage = ({ item }: { item: Product }) => {
       {/* Product Details */}
       <div className="p-5">
 
-        <p className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-400">
-          {item.storeName}
-        </p>
+       <div className="mb-3 flex items-start gap-2 rounded-lg border border-green-100 bg-green-50 px-3 py-2 dark:border-green-900 dark:bg-green-950/40">
+  <FiMapPin className="mt-0.5 shrink-0 text-green-600" size={15} />
+
+  <p className="text-xs font-semibold leading-relaxed text-green-800 dark:text-green-400">
+    {item.storeName}
+  </p>
+</div>
 
         <h2 className="mb-3 text-lg font-bold text-gray-800 transition group-hover:text-green-700 dark:text-white">
           {item.productName}

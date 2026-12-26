@@ -20,4 +20,9 @@ export type Product = {
   stockQuantity: number;
   description: string;
   image: string;
+  managerID: string;
+  managerName: string;
+  managerEmail: string;
+  managerImage: string;
+ createdAt: string; 
 };
