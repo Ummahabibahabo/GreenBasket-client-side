@@ -43,3 +43,15 @@ export const editProductPage = async (data: Product) => {
 
   return res.json();
 };
+// delete for manager's my store data
+export const deleteProductPage = async (data: Product) => {
+  const res = await fetch(
+    `${process.env.BACKEND_URL}/delete-product/${data._id}`,
+    {
+      method: "DELETE",
+      
+    }
+  );
+
+  return res.json();
+};

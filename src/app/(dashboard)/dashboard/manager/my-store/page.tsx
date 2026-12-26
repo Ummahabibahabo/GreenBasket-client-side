@@ -4,6 +4,7 @@ import { ManagersOwnProduct } from "@/lib/action/manager";
 import Image from "next/image";
 import { FiTrash2, FiPackage, FiShoppingBag } from "react-icons/fi";
 import EditPage from "./edit";
+import DeletePage from "./delete";
 
 const ManagerMyStorePage = async () => {
   const result = await ManagersOwnProduct();
@@ -174,11 +175,7 @@ const ManagerMyStorePage = async () => {
                         <td className="px-5 py-5">
                           <div className="flex items-center justify-center gap-2">
                             <EditPage product={product} />
-
-                            <button className="flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-100">
-                              <FiTrash2 />
-                              Delete
-                            </button>
+                            <DeletePage product={ product}></DeletePage>
                           </div>
                         </td>
                       </tr>
@@ -277,10 +274,7 @@ const ManagerMyStorePage = async () => {
                         <EditPage product={product} />
                       </div>
 
-                      <button className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-red-50 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-100">
-                        <FiTrash2 />
-                        Delete
-                      </button>
+                      <DeletePage product={ product}></DeletePage>
                     </div>
                   </div>
                 ))}

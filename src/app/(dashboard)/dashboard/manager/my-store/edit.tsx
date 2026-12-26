@@ -141,7 +141,7 @@ console.log("editProduct", result);
 if (result?.modifiedCount > 0) {
   toast.success(`${updateProduct.productName} successfully updated!`);
 
- router.push("/dashboard/manager/my-store");
+
   router.refresh();
 } else if (result?.matchedCount > 0) {
   toast.info("No changes were made to the product.");
