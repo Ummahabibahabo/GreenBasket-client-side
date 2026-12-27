@@ -1,7 +1,7 @@
 
 "use client";
 
-import { User } from "@/app/components/type";
+import { ProfileUser, User } from "@/app/components/type";
 import React, { useState } from "react";
 import {
   FiEdit2,
@@ -31,7 +31,7 @@ import { uploadImage } from "@/lib/action/uploadImage";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 
-const UpdateProfilePage = ({ user }: { user: User }) => {
+const UpdateProfilePage = ({ user }: { user:ProfileUser }) => {
   const router = useRouter();
 
   const [open, setOpen] = useState(false);

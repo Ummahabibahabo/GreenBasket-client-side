@@ -7,6 +7,13 @@ export type User = {
   role: TUser;
   image?: string;
 };
+export type ProfileUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  image?: string | null;
+};
 export type TUser = "manager" | "user" | "admin";
 export type Product = {
   _id?: string;
