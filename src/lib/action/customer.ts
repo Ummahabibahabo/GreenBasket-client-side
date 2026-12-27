@@ -2,10 +2,6 @@
 "use server";
 
 import { AddCartData } from "@/app/components/type";
-
-
-
-
 // get all products
 export const addCart = async (data:AddCartData) => {
   const res = await fetch(`${process.env.BACKEND_URL}/add-cart`, {
@@ -28,3 +24,23 @@ export const getCartCount = async (email: string) => {
 
   return res.json();
 };
+// Update Cart Quantity
+export const updateCart = async (id: string, quantity: number) => {
+  const res = await fetch(
+    `${process.env.BACKEND_URL}/update-cart/${id}`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ quantity }),
+    }
+  );
+
+  return res.json();
+};
+// my cart
+export const getMyCart = async () => { 
+  const res = await fetch(`${process.env.BACKEND_URL}/my-cart`);
+  return res.json()
+}
