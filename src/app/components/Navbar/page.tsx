@@ -10,7 +10,8 @@ import { authClient } from "@/lib/auth-client";
 import { usePathname } from "next/navigation";
 import UserInfoPage from "./userInfo";
 
-const NavbarPage = () => {
+
+const NavbarPage = ({ cartCount }: {cartCount:number}) => {
   const pathname = usePathname();
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -19,6 +20,7 @@ const NavbarPage = () => {
   const { data: session, isPending } = authClient.useSession();
 
   const user = session?.user;
+  
 
   // Mobile Menu
   const handleMenuBtn = () => {
@@ -147,7 +149,7 @@ const NavbarPage = () => {
             <FaShoppingCart size={20} />
 
             <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#E69B32] px-1 text-[10px] font-bold text-white">
-              0
+              { cartCount}
             </span>
           </button>
 
@@ -206,7 +208,7 @@ const NavbarPage = () => {
               className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-[#555F57] transition hover:bg-[#E5F1E7] hover:text-[#237A45] dark:text-gray-200 dark:hover:bg-[#2B4231]"
             >
               <FaShoppingCart size={17} />
-              Shopping Cart (0)
+              Shopping Cart ({ cartCount})
             </button>
 
             {/* Mobile User Information */}

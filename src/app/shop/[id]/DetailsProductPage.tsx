@@ -2,6 +2,10 @@
 "use client";
 
 import { Product } from "@/app/components/type";
+import { addCart } from "@/lib/action/customer";
+import { authClient } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 import {
   FiShoppingCart,
@@ -11,17 +15,92 @@ import {
   FiAlertCircle,
   FiUser,
   FiMail,
+  FiMinus,
+  FiPlus,
 } from "react-icons/fi";
 
 import { MdOutlineStorefront } from "react-icons/md";
+import { toast } from "react-toastify";
 
 const DetailsProductPage = ({
   detailsData,
 }: {
   detailsData: Product;
-}) => {
+    }) => {
+    const router = useRouter();
   const discount = detailsData.discountPercentage || 0;
   const isAvailable = detailsData.stockQuantity > 0;
+
+  const [quantity, setQuantity] = useState(1);
+
+  const { data: session, isPending } = authClient.useSession();
+
+  const user = session?.user;
+  const userEmail = user?.email?.toLowerCase();
+
+  const managerEmail = detailsData.managerEmail?.toLowerCase();
+
+  const isOwnProduct = userEmail === managerEmail;
+
+  // Quantity Increase
+  const handleIncrease = () => {
+    if (quantity < detailsData.stockQuantity) {
+      setQuantity(quantity + 1);
+    }
+  };
+
+  // Quantity Decrease
+  const handleDecrease = () => {
+    if (quantity > 1) {
+      setQuantity(quantity - 1);
+    }
+  };
+
+  // Add to Cart
+ const handleAddToCart = async () => {
+  if (!user?.email) {
+    toast.error("Please login first!");
+    return;
+  }
+
+  if (!detailsData._id) {
+    toast.error("Product not found!");
+    return;
+  }
+
+  if (!isAvailable) {
+    toast.error("This product is out of stock!");
+    return;
+  }
+
+  if (isOwnProduct) {
+    toast.error("You cannot add your own product!");
+    return;
+  }
+
+  const result = await addCart({
+    productId: detailsData._id,
+    quantity,
+    userEmail: user.email.toLowerCase(),
+  });
+
+  console.log(result);
+
+  if (result?.acknowledged === true) {
+      toast.success(`${detailsData.productName} added to cart successfully!`);
+    router.refresh()
+  } else {
+    toast.error(result?.message || "Failed to add product to cart!");
+  }
+};
+
+  // Total Price
+  const totalPrice =
+    Number(detailsData.discountedPrice || detailsData.regularPrice) *
+    quantity;
+
+  // Regular Total Price
+  const regularTotalPrice = detailsData.regularPrice * quantity;
 
   return (
     <div className="min-h-screen bg-[#f7faf7] px-4 py-10 dark:bg-[#101c19] sm:px-6 lg:px-8">
@@ -57,17 +136,15 @@ const DetailsProductPage = ({
         {/* Main Product Card */}
         <div className="overflow-hidden rounded-3xl border border-green-100 bg-white shadow-xl shadow-green-900/5 dark:border-gray-700 dark:bg-[#192a25]">
 
-          {/* Full Width Product Image */}
+          {/* Product Image */}
           <div className="relative w-full overflow-hidden bg-gradient-to-br from-[#e8f5eb] via-[#f7fbf7] to-[#dcefe2] dark:from-[#203a34] dark:via-[#172b29] dark:to-[#203a34]">
 
-            {/* Discount Badge */}
             {discount > 0 && (
               <div className="absolute left-5 top-5 z-10 rounded-full bg-red-500 px-5 py-2 text-sm font-bold text-white shadow-lg">
                 {discount}% OFF
               </div>
             )}
 
-            {/* Availability Badge */}
             <div
               className={`absolute right-5 top-5 z-10 flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold shadow-md ${
                 isAvailable
@@ -75,16 +152,10 @@ const DetailsProductPage = ({
                   : "bg-red-100 text-red-600 dark:bg-red-900/50 dark:text-red-300"
               }`}
             >
-              {isAvailable ? (
-                <FiCheckCircle />
-              ) : (
-                <FiAlertCircle />
-              )}
-
+              {isAvailable ? <FiCheckCircle /> : <FiAlertCircle />}
               {isAvailable ? "Available" : "Out of Stock"}
             </div>
 
-            {/* Image */}
             <img
               src={detailsData.image}
               alt={detailsData.productName}
@@ -92,10 +163,10 @@ const DetailsProductPage = ({
             />
           </div>
 
-          {/* Bottom Product Information */}
+          {/* Product Information */}
           <div className="p-5 sm:p-8 lg:p-10">
 
-            {/* Product Category */}
+            {/* Category */}
             <div className="mb-4 flex flex-wrap items-center gap-3">
               <span className="rounded-full bg-green-100 px-4 py-2 text-sm font-bold text-green-800 dark:bg-green-900/40 dark:text-green-300">
                 {detailsData.category}
@@ -119,7 +190,6 @@ const DetailsProductPage = ({
             {/* Price Section */}
             <div className="mt-8 rounded-2xl border border-green-100 bg-[#f2faf3] p-5 dark:border-gray-700 dark:bg-[#203a34] sm:p-7">
               <div className="flex flex-wrap items-center justify-between gap-5">
-
                 <div>
                   <p className="mb-2 text-sm font-semibold text-gray-500 dark:text-gray-400">
                     Our Best Price
@@ -127,7 +197,7 @@ const DetailsProductPage = ({
 
                   <div className="flex flex-wrap items-center gap-3">
                     <h3 className="text-4xl font-extrabold text-[#123D32] dark:text-green-300">
-                      ৳{detailsData.discountedPrice}
+                      ৳{Number(detailsData.discountedPrice || detailsData.regularPrice)}
                     </h3>
 
                     {discount > 0 && (
@@ -147,6 +217,7 @@ const DetailsProductPage = ({
                     <p className="text-2xl font-extrabold text-red-500">
                       {discount}%
                     </p>
+
                     <p className="text-xs font-semibold text-red-500">
                       Discount
                     </p>
@@ -163,7 +234,6 @@ const DetailsProductPage = ({
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
 
-                {/* Unit */}
                 <div className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-gray-50 p-5 dark:border-gray-700 dark:bg-[#20302b]">
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-100 text-xl text-green-700 dark:bg-green-900/40 dark:text-green-300">
                     <FiPackage />
@@ -179,7 +249,6 @@ const DetailsProductPage = ({
                   </div>
                 </div>
 
-                {/* Stock */}
                 <div className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-gray-50 p-5 dark:border-gray-700 dark:bg-[#20302b]">
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-xl text-blue-600 dark:bg-blue-900/40 dark:text-blue-300">
                     <FiTruck />
@@ -195,7 +264,6 @@ const DetailsProductPage = ({
                   </div>
                 </div>
 
-                {/* Category */}
                 <div className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-gray-50 p-5 dark:border-gray-700 dark:bg-[#20302b]">
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-100 text-xl text-purple-600 dark:bg-purple-900/40 dark:text-purple-300">
                     <MdOutlineStorefront />
@@ -210,25 +278,119 @@ const DetailsProductPage = ({
                     </p>
                   </div>
                 </div>
+
               </div>
             </div>
 
-            {/* Add To Cart - Center */}
+            {/* Quantity Selector */}
+            <div className="mt-8 rounded-2xl border border-green-100 bg-[#f8fcf8] p-5 dark:border-gray-700 dark:bg-[#203a34] sm:p-7">
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+
+                <div>
+                  <h3 className="text-xl font-extrabold text-[#123D32] dark:text-white">
+                    Select Quantity
+                  </h3>
+
+                  <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                    Choose how many products you want to purchase.
+                  </p>
+
+                  <p className="mt-2 text-xs font-medium text-green-700 dark:text-green-400">
+                    Maximum available: {detailsData.stockQuantity} {detailsData.unit}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleDecrease}
+                    disabled={quantity <= 1}
+                    className="flex h-12 w-12 items-center justify-center rounded-xl border border-green-200 bg-white text-xl text-[#123D32] transition hover:bg-green-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-600 dark:bg-[#17251B] dark:text-white"
+                  >
+                    <FiMinus />
+                  </button>
+
+                  <div className="flex h-12 min-w-16 items-center justify-center rounded-xl border border-green-200 bg-white px-4 text-xl font-extrabold text-[#123D32] dark:border-gray-600 dark:bg-[#17251B] dark:text-white">
+                    {quantity}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleIncrease}
+                    disabled={quantity >= detailsData.stockQuantity}
+                    className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#123D32] text-xl text-white transition hover:bg-[#1b5948] disabled:cursor-not-allowed disabled:bg-gray-400"
+                  >
+                    <FiPlus />
+                  </button>
+                </div>
+              </div>
+
+              {/* Total Price */}
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-green-100 pt-5 dark:border-gray-600">
+                <div>
+                  <p className="text-sm font-semibold text-gray-500 dark:text-gray-400">
+                    Total Price ({quantity} {detailsData.unit})
+                  </p>
+
+                  <p className="mt-1 text-3xl font-extrabold text-[#123D32] dark:text-green-300">
+                    ৳{totalPrice.toLocaleString("en-IN")}
+                  </p>
+                </div>
+
+                {discount > 0 && (
+                  <div className="text-right">
+                    <p className="text-sm text-gray-400">
+                      Original Total
+                    </p>
+
+                    <p className="mt-1 text-lg font-bold text-gray-400 line-through">
+                      ৳{regularTotalPrice.toLocaleString("en-IN")}
+                    </p>
+
+                    <p className="text-sm font-bold text-green-600 dark:text-green-400">
+                      You Save ৳{(regularTotalPrice - totalPrice).toLocaleString("en-IN")}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Add To Cart */}
             <div className="mt-8 flex justify-center">
-              <button
-                disabled={!isAvailable}
-                className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#123D32] px-6 py-4 text-base font-bold text-white shadow-lg shadow-green-900/20 transition-all duration-300 hover:bg-[#1b5948] disabled:cursor-not-allowed disabled:bg-gray-400 sm:w-auto sm:min-w-[250px]"
-              >
-                <FiShoppingCart className="text-xl" />
-                {isAvailable ? "Add to Cart" : "Out of Stock"}
-              </button>
+              {isPending ? (
+                <button
+                  disabled
+                  className="w-full cursor-wait rounded-xl bg-gray-400 px-6 py-4 font-bold text-white sm:w-auto sm:min-w-[280px]"
+                >
+                  Checking...
+                </button>
+              ) : isOwnProduct ? (
+                <div className="w-full rounded-xl border border-orange-200 bg-orange-50 px-5 py-4 text-center dark:border-orange-900 dark:bg-orange-900/20 sm:w-auto sm:min-w-[300px]">
+                  <p className="font-bold text-orange-700 dark:text-orange-300">
+                    You Cannot Add Your Own Product
+                  </p>
+
+                  <p className="mt-1 text-sm text-orange-600 dark:text-orange-400">
+                    This product belongs to your store.
+                  </p>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  disabled={!isAvailable}
+                  className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#123D32] px-6 py-4 text-base font-bold text-white shadow-lg shadow-green-900/20 transition-all duration-300 hover:bg-[#1b5948] disabled:cursor-not-allowed disabled:bg-gray-400 sm:w-auto sm:min-w-[280px]"
+                >
+                  <FiShoppingCart className="text-xl" />
+                  {isAvailable ? "Add to Cart" : "Out of Stock"}
+                </button>
+              )}
             </div>
           </div>
         </div>
 
         {/* Store Information */}
         <div className="mt-8 overflow-hidden rounded-3xl border border-green-100 bg-white shadow-lg shadow-green-900/5 dark:border-gray-700 dark:bg-[#192a25]">
-
           <div className="border-b border-gray-100 bg-[#f2faf3] px-6 py-5 dark:border-gray-700 dark:bg-[#203a34] sm:px-8">
             <div className="flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#123D32] text-2xl text-white">
@@ -248,8 +410,6 @@ const DetailsProductPage = ({
 
           <div className="p-6 sm:p-8">
             <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-
-              {/* Manager Image */}
               <div className="flex justify-center sm:justify-start">
                 <img
                   src={detailsData.managerImage}
@@ -258,14 +418,12 @@ const DetailsProductPage = ({
                 />
               </div>
 
-              {/* Manager Details */}
               <div className="flex-1">
                 <h4 className="text-xl font-extrabold text-[#123D32] dark:text-white">
                   {detailsData.storeName}
                 </h4>
 
                 <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-
                   <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300">
                       <FiUser />
@@ -295,7 +453,6 @@ const DetailsProductPage = ({
                       </p>
                     </div>
                   </div>
-
                 </div>
               </div>
             </div>
@@ -304,7 +461,6 @@ const DetailsProductPage = ({
 
         {/* Bottom Benefits */}
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-
           <div className="rounded-2xl border border-green-100 bg-white p-6 text-center dark:border-gray-700 dark:bg-[#192a25]">
             <FiCheckCircle className="mx-auto text-3xl text-green-600 dark:text-green-400" />
             <h4 className="mt-3 font-bold text-[#123D32] dark:text-white">
@@ -334,7 +490,6 @@ const DetailsProductPage = ({
               Shop confidently from our marketplace stores.
             </p>
           </div>
-
         </div>
 
       </div>

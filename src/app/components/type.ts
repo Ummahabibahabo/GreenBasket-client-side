@@ -26,3 +26,21 @@ export type Product = {
   managerImage: string;
  createdAt: string; 
 };
+export type Cart = {
+  _id?: string;
+  userEmail: string;
+  productId: string;
+  productName: string;
+  image: string;
+  category: string;
+  storeName: string;
+  price: number;
+  quantity: number;
+  totalPrice: number;
+  createdAt?: Date;
+};
+export type AddCartData = {
+  productId: string;
+  quantity: number;
+  userEmail: string;
+};
