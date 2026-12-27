@@ -60,6 +60,11 @@ const roleMenus = {
       href: "/dashboard/customer/my-cart",
       icon: FaShoppingBag,
     },
+     {
+      title: "CheckOut",
+      href: "/dashboard/customer/checkout",
+      icon: FaShoppingBag,
+    },
     {
       title: "My Orders",
       href: "/dashboard/customer/my-orders",

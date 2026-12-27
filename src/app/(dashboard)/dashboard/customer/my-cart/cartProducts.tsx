@@ -19,6 +19,7 @@ import {
   FiTruck,
   FiShield,
 } from "react-icons/fi";
+import DeleteCartPage from "./DeleteCart";
 
 
 
@@ -82,12 +83,7 @@ const CartProducts = ({ initialCart }: {initialCart:Cart[]}) => {
     }
   };
 
-  // Remove Product (Frontend only)
-  const handleRemove = (id: string) => {
-    setCart((previousCart) =>
-      previousCart.filter((item) => item._id !== id)
-    );
-  };
+ 
 
   // Total Quantity
   const totalQuantity = cart.reduce(
@@ -190,14 +186,7 @@ const CartProducts = ({ initialCart }: {initialCart:Cart[]}) => {
                         </div>
 
                         {/* Remove Button */}
-                        <button
-                          onClick={() => handleRemove(item._id)}
-                          type="button"
-                          className="text-red-500 hover:bg-red-50 p-2 rounded-lg transition"
-                          aria-label="Remove product"
-                        >
-                          <FiTrash2 size={19} />
-                        </button>
+                        <DeleteCartPage item={ item}></DeleteCartPage>
                       </div>
 
                       <p className="text-sm text-gray-500 mt-2">
@@ -334,7 +323,7 @@ const CartProducts = ({ initialCart }: {initialCart:Cart[]}) => {
 
             {/* Checkout Button */}
             <Link
-              href="/checkout"
+              href="/dashboard/customer/checkout"
               className={`w-full mt-7 bg-green-700 hover:bg-green-800 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2 transition shadow-lg shadow-green-100 ${
                 cart.length === 0
                   ? "pointer-events-none opacity-50"
