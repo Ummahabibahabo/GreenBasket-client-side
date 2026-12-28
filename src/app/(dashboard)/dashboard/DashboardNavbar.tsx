@@ -90,11 +90,6 @@ const roleMenus = {
     },
     
     {
-      title: "Manage Products",
-      href: "/dashboard/admin/products",
-      icon: FaBox,
-    },
-    {
       title: "Transactions",
       href: "/dashboard/admin/transactions",
       icon: FaReceipt,
