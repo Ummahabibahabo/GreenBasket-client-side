@@ -84,13 +84,14 @@ export interface Order {
   transactionId: string;
   paymentStatus: "Paid" | "Pending" | "Failed";
   paymentTime: string;
-  orderStatus:
-    | "Pending"
-    | "Processing"
-    | "Shipped"
-    | "Delivered"
-    | "Cancelled";
+  orderStatus: OrderStatus;
   createdAt: string;
   paymentResult: "Success" | "Failed" | "Cancelled";
 }
 
+export type OrderStatus =
+  | "Pending"
+  | "Processing"
+  | "Shipped"
+  | "Delivered"
+  | "Cancelled";

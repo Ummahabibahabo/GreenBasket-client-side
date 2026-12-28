@@ -1,7 +1,7 @@
 
 "use server";
 
-import { Product } from "@/app/components/type";
+import { Order, Product } from "@/app/components/type";
 import { auth } from "../auth";
 import { headers } from "next/headers";
 // get all products
@@ -28,6 +28,17 @@ export const ManagersOwnProduct = async () => {
   const res = await fetch(`${process.env.BACKEND_URL}/product/${email}`)
   return res.json()
 }
+// get orders by email
+
+export const ManagersOrders= async () => { 
+ const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  const user = session?.user;
+  const email = user?.email;
+  const res = await fetch(`${process.env.BACKEND_URL}/manage-orders/${email}`)
+  return res.json()
+}
 // edit for manager's my store data
 export const editProductPage = async (data: Product) => {
   const res = await fetch(
@@ -38,6 +49,23 @@ export const editProductPage = async (data: Product) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify(data),
+    }
+  );
+
+  return res.json();
+};
+// update manager's order status
+export const editOrderUpdatePage = async (id: string,
+  orderStatus:string
+) => {
+  const res = await fetch(
+    `${process.env.BACKEND_URL}/update-order/${id}`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({orderStatus}),
     }
   );
 
