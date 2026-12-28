@@ -58,3 +58,39 @@ export type CheckoutData = {
   paymentMethod: string;
   orderDate: string;
 };
+
+export interface OrderItem {
+  productId: string;
+  productName: string;
+  image: string;
+  price: number;
+  quantity: number;
+  totalPrice: number;
+}
+
+export interface Order {
+  _id: string;
+  orderNumber: string;
+  paymentGroupId: string;
+  customerEmail: string;
+  customerName: string;
+  contactNumber: string;
+  deliveryAddress: string;
+  storeName: string;
+  orderDate: string;
+  deliveryDate?: string;
+  items: OrderItem[];
+  totalAmount: number;
+  transactionId: string;
+  paymentStatus: "Paid" | "Pending" | "Failed";
+  paymentTime: string;
+  orderStatus:
+    | "Pending"
+    | "Processing"
+    | "Shipped"
+    | "Delivered"
+    | "Cancelled";
+  createdAt: string;
+  paymentResult: "Success" | "Failed" | "Cancelled";
+}
+

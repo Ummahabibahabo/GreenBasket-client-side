@@ -1,7 +1,9 @@
 
 "use server";
 
-import { AddCartData, Cart } from "@/app/components/type";
+import { AddCartData, Cart, Order } from "@/app/components/type";
+import { auth } from "../auth";
+import { headers } from "next/headers";
 // get all products
 export const addCart = async (data:AddCartData) => {
   const res = await fetch(`${process.env.BACKEND_URL}/add-cart`, {
@@ -60,4 +62,26 @@ export const deleteCartPage = async (data: Cart) => {
   console.log("Delete result:", result);
 
   return result;
+};
+
+export const getMyOrder = async () => { 
+ const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  const user = session?.user;
+  const email = user?.email;
+  const res = await fetch(`${process.env.BACKEND_URL}/my-orders/${email}`)
+  return res.json()
+}
+// delete for customer my orders
+export const deleteCustomerOrder = async (data: Order) => {
+  const res = await fetch(
+    `${process.env.BACKEND_URL}/my-order/${data._id}`,
+    {
+      method: "DELETE",
+      
+    }
+  );
+
+  return res.json();
 };
