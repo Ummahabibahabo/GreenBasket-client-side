@@ -21,19 +21,19 @@ export type Product = {
   storeName: string;
   category: string;
   regularPrice: number;
-  discountPercentage: number|"";
-  discountedPrice: number |"";
+  discountPercentage: number | "";
+  discountedPrice: number | "";
   unit: string;
   stockQuantity: number;
   soldQuantity: number;
-  stockStatus?: "Low Stock" | "Out of Stock" | null;
+  stockStatus?: "Low Stock" | "Out of Stock" | "Available Stock" | null;
   description: string;
   image: string;
   managerID: string;
   managerName: string;
   managerEmail: string;
   managerImage: string;
- createdAt: string; 
+  createdAt: string;
 };
 export type Cart = {
   _id: string;

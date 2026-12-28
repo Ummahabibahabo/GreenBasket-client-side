@@ -277,7 +277,7 @@ const UpdateProfilePage = ({ user }: { user:ProfileUser }) => {
           {/* Buttons */}
           <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
 
-            <DialogClose asChild>
+            <DialogClose>
               <button
                 type="button"
                 className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-5 py-3 text-sm font-bold text-gray-600 transition-all duration-300 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 dark:border-white/10 dark:text-gray-300 dark:hover:border-emerald-400/30 dark:hover:bg-emerald-400/10 dark:hover:text-emerald-300"
