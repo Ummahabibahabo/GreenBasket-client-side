@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import {
   FaGoogle,
   FaEnvelope,
@@ -12,11 +12,27 @@ import { MdShoppingBasket } from "react-icons/md";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "react-toastify";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
-const LoginPage = () => {
+const ROLE_DASHBOARD_MAP: Record<string, string> = {
+  admin: "/dashboard/admin/overview",
+  manager: "/dashboard/manager/overview",
+  user: "/dashboard/customer/overview",
+};
+
+const getSafeCallbackUrl = (value: string | null) => {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) {
+    return null;
+  }
+  return value;
+};
+
+const LoginFormContent = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
+
+  const callbackUrl = getSafeCallbackUrl(searchParams.get("callbackUrl"));
 
   const handleLoginButton = async (
     e: React.FormEvent<HTMLFormElement>
@@ -27,19 +43,23 @@ const LoginPage = () => {
 
     const user = Object.fromEntries(formData.entries()) as {
       email: string;
-      name: string;
       password: string;
     };
 
     const { data, error } = await authClient.signIn.email({
       ...user,
-      callbackURL: "/",
+      callbackURL: callbackUrl || "/",
     });
 
     if (data) {
-      toast.success(`${user.name} successfully login`);
-      router.push("/");
-      router.refresh()
+      const role = String(
+        (data.user as { role?: string } | undefined)?.role || "user"
+      ).toLowerCase();
+      const targetUrl = callbackUrl || ROLE_DASHBOARD_MAP[role] || "/dashboard";
+
+      toast.success(`${data.user?.name || "User"} successfully logged in`);
+      router.push(targetUrl);
+      router.refresh();
     }
 
     if (error) {
@@ -47,12 +67,14 @@ const LoginPage = () => {
       toast.error(error.message || "Login failed!");
     }
   };
-const handleGoogleBtn = async () => { 
+
+  const handleGoogleBtn = async () => {
     const data = await authClient.signIn.social({
-      provider: "google"
+      provider: "google",
+      callbackURL: callbackUrl || "/dashboard",
     });
-    console.log("google data",data)
-  }
+    console.log("google data", data);
+  };
   return (
     <div className="flex min-h-[85vh] items-center justify-center bg-[#FAF9F2] dark:bg-[#111C15] px-4 py-10 transition-colors duration-300">
 
@@ -185,7 +207,7 @@ const handleGoogleBtn = async () => {
 
           {/* Register Link */}
           <p className="mt-7 text-center text-sm text-gray-500 dark:text-gray-400">
-            Don't have an account?{" "}
+            Don&apos;t have an account?{" "}
 
             <Link
               href="/register"
@@ -206,6 +228,20 @@ const handleGoogleBtn = async () => {
 
       </div>
     </div>
+  );
+};
+
+const LoginPage = () => {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[85vh] items-center justify-center bg-[#FAF9F2] dark:bg-[#111C15]">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#E5F1E7] border-t-[#237A45]" />
+        </div>
+      }
+    >
+      <LoginFormContent />
+    </Suspense>
   );
 };
 
