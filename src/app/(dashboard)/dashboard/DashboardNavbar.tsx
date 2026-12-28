@@ -88,11 +88,7 @@ const roleMenus = {
       href: "/dashboard/admin/managers",
       icon: FaUsers,
     },
-    {
-      title: "Manage Stores",
-      href: "/dashboard/admin/stores",
-      icon: FaStore,
-    },
+    
     {
       title: "Manage Products",
       href: "/dashboard/admin/products",
