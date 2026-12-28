@@ -64,12 +64,6 @@ export const deleteCartPage = async (data: Cart) => {
   return result;
 };
 
-// get all orders
-// my cart
-export const getAllOrders = async () => { 
-  const res = await fetch(`${process.env.BACKEND_URL}/all-orders`);
-  return res.json()
-}
 // get my orders by email
 export const getMyOrder = async () => { 
  const session = await auth.api.getSession({

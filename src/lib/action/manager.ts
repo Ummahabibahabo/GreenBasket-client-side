@@ -83,3 +83,23 @@ export const deleteProductPage = async (data: Product) => {
 
   return res.json();
 };
+
+
+// manager status update
+export const updateManagerStatus = async (
+  id: string,
+  isActive: boolean
+) => {
+  const res = await fetch(
+    `${process.env.BACKEND_URL}/manager-status/${id}`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ isActive }),
+    }
+  );
+
+  return res.json();
+};

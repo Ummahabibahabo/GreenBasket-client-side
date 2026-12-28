@@ -97,3 +97,12 @@ export type OrderStatus =
   | "Shipped"
   | "Delivered"
   | "Cancelled";
+
+  export type Manager = {
+  _id: string;
+  name: string;
+  email: string;
+  image?: string;
+  role: string;
+  isActive?: boolean;
+};
