@@ -87,11 +87,10 @@ const DetailsProductPage = ({
   console.log(result);
 
   if (result?.acknowledged === true) {
-      toast.success(`${detailsData.productName} added to cart successfully!`);
-    router.refresh()
-  } else {
-    toast.error(result?.message || "Failed to add product to cart!");
-  }
+  toast.success(`${detailsData.productName} added to cart successfully!`);
+  router.refresh();
+  router.push("/dashboard/customer/my-cart");
+}
 };
 
   // Total Price

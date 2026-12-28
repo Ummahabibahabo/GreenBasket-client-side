@@ -51,3 +51,10 @@ export type AddCartData = {
   quantity: number;
   userEmail: string;
 };
+export type CheckoutData = {
+  customerName: string;
+  contactNumber: string;
+  deliveryAddress: string;
+  paymentMethod: string;
+  orderDate: string;
+};
