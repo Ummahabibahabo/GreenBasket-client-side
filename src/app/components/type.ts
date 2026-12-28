@@ -25,6 +25,8 @@ export type Product = {
   discountedPrice: number |"";
   unit: string;
   stockQuantity: number;
+  soldQuantity: number;
+  stockStatus?: "Low Stock" | "Out of Stock" | null;
   description: string;
   image: string;
   managerID: string;

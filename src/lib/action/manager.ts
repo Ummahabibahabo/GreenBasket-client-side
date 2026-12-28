@@ -1,7 +1,7 @@
 
 "use server";
 
-import { Order, Product } from "@/app/components/type";
+import { Product } from "@/app/components/type";
 import { auth } from "../auth";
 import { headers } from "next/headers";
 // get all products
