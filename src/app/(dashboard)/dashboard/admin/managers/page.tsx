@@ -1,15 +1,8 @@
-
-import { User } from "@/app/components/type";
 import { getAllUsers } from "@/lib/action/user";
 import ManagersClient from "./ManagersClient";
 
-
 const ManagersPage = async () => {
-  const result = await getAllUsers();
-
-  const managers = (result || []).filter(
-    (user: User) => user.role === "manager"
-  );
+  const managers = await getAllUsers();
 
   return <ManagersClient managers={managers} />;
 };

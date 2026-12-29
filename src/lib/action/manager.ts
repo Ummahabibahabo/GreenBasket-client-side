@@ -2,7 +2,7 @@
 "use server";
 
 import { Product } from "@/app/components/type";
-import { protectedMutation } from "../core/server";
+import { authFetch, getCurrentUser, protectedMutation } from "../core/server";
 
 // Add product
 export const addProduct = async (data: Product) => {
@@ -13,20 +13,48 @@ export const addProduct = async (data: Product) => {
   return res.json();
 };
 
-// Get manager's own products
+// Get manager's own store
 export const ManagersOwnProduct = async () => {
-  const api = `${process.env.BACKEND_URL}/my-products`;
+  const user = await getCurrentUser();
 
-  const res = await protectedMutation(api, "GET");
+  const api = `${process.env.BACKEND_URL}/my-store/${encodeURIComponent(user.email)}`;
 
-  return res.json();
+  console.log("API URL:", api);
+
+  const res = await fetch(api, {
+    method: "GET",
+    cache: "no-store",
+  });
+
+  console.log("Status:", res.status);
+
+  const contentType = res.headers.get("content-type");
+  console.log("Content Type:", contentType);
+
+  const text = await res.text();
+
+  console.log("API Response:", text);
+
+  if (!res.ok) {
+    throw new Error(`API Error: ${res.status}`);
+  }
+
+  return JSON.parse(text);
 };
 
 // Get manager's orders
 export const ManagersOrders = async () => {
-  const api = `${process.env.BACKEND_URL}/manage-orders`;
+  const user = await getCurrentUser();
 
-  const res = await protectedMutation(api, "GET");
+  const api = `${process.env.BACKEND_URL}/manage-orders/${(user.email)}`;
+
+  const res = await authFetch(api);
+
+  if (!res.ok) {
+    console.error("Manager Orders Error:", res.status, await res.text());
+
+    throw new Error("Failed to fetch manager orders");
+  }
 
   return res.json();
 };
@@ -63,7 +91,7 @@ export const deleteProductPage = async (data: Product) => {
   return res.json();
 };
 
-// Update manager status
+// Update admin manager status
 export const updateManagerStatus = async (
   id: string,
   isActive: boolean

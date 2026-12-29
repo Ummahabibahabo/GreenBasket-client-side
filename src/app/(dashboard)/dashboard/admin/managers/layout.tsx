@@ -1,15 +1,14 @@
 import { requireRole } from "@/lib/core/server";
 import React from "react";
 
-
-const ManagerDashboardLayoutPage = async ({
+const AdminDashboardLayout = async ({
   children,
 }: {
   children: React.ReactNode;
 }) => {
-  await requireRole("manager");
+  await requireRole("admin");
 
   return <>{children}</>;
 };
 
-export default ManagerDashboardLayoutPage;
+export default AdminDashboardLayout;

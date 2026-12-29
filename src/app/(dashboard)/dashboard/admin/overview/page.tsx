@@ -29,7 +29,7 @@ const OverviewPage = async () => {
 
   // Statistics
   const totalCustomers = users.filter(
-    (user: any) => user.role === "user"
+    (user: any) => user.role === "customer"
   ).length;
 
   const totalManagers = users.filter(
