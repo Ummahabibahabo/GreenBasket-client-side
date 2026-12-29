@@ -16,6 +16,7 @@ import {
   FaPlusCircle,
   FaClipboardList,
   FaShoppingBasket,
+  FaRobot,
 } from "react-icons/fa";
 
 import { User, TUser } from "@/app/components/type";
@@ -70,6 +71,11 @@ const roleMenus = {
       href: "/dashboard/customer/my-orders",
       icon: FaClipboardList,
     },
+     {
+    title: "AI Grocery Assistant",
+    href: "/dashboard/customer/ai-assistant",
+    icon: FaRobot,
+  },
     {
       title: "Profile",
       href: "/dashboard/customer/profile",

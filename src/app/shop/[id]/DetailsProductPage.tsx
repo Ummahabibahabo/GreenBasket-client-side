@@ -26,8 +26,9 @@ const DetailsProductPage = ({
   detailsData,
 }: {
   detailsData: Product;
-    }) => {
-    const router = useRouter();
+}) => {
+  const router = useRouter();
+
   const discount = detailsData.discountPercentage || 0;
   const isAvailable = detailsData.stockQuantity > 0;
 
@@ -37,9 +38,12 @@ const DetailsProductPage = ({
 
   const user = session?.user;
   const userEmail = user?.email?.toLowerCase();
-
   const managerEmail = detailsData.managerEmail?.toLowerCase();
 
+  // Only customer can add to cart
+  const isCustomer = user?.role === "user";
+
+  // Check own product
   const isOwnProduct = userEmail === managerEmail;
 
   // Quantity Increase
@@ -56,42 +60,50 @@ const DetailsProductPage = ({
     }
   };
 
-  // Add to Cart
- const handleAddToCart = async () => {
-  if (!user?.email) {
-    toast.error("Please login first!");
-    return;
-  }
+  // Add To Cart
+  const handleAddToCart = async () => {
+    if (!user?.email) {
+      toast.error("Please login first!");
+      return;
+    }
 
-  if (!detailsData._id) {
-    toast.error("Product not found!");
-    return;
-  }
+    if (!isCustomer) {
+      toast.error("Only customers can add products to cart!");
+      return;
+    }
 
-  if (!isAvailable) {
-    toast.error("This product is out of stock!");
-    return;
-  }
+    if (!detailsData._id) {
+      toast.error("Product not found!");
+      return;
+    }
 
-  if (isOwnProduct) {
-    toast.error("You cannot add your own product!");
-    return;
-  }
+    if (!isAvailable) {
+      toast.error("This product is out of stock!");
+      return;
+    }
 
-  const result = await addCart({
-    productId: detailsData._id,
-    quantity,
-    userEmail: user.email.toLowerCase(),
-  });
+    if (isOwnProduct) {
+      toast.error("You cannot add your own product!");
+      return;
+    }
 
-  console.log(result);
+    const result = await addCart({
+      productId: detailsData._id,
+      quantity,
+      userEmail: user.email.toLowerCase(),
+    });
 
-  if (result?.acknowledged === true) {
-  toast.success(`${detailsData.productName} added to cart successfully!`);
-  router.refresh();
-  router.push("/dashboard/customer/my-cart");
-}
-};
+    if (result?.acknowledged === true) {
+      toast.success(
+        `${detailsData.productName} added to cart successfully!`
+      );
+
+      router.refresh();
+      router.push("/dashboard/customer/my-cart");
+    } else {
+      toast.error("Failed to add product to cart!");
+    }
+  };
 
   // Total Price
   const totalPrice =
@@ -196,7 +208,11 @@ const DetailsProductPage = ({
 
                   <div className="flex flex-wrap items-center gap-3">
                     <h3 className="text-4xl font-extrabold text-[#123D32] dark:text-green-300">
-                      ৳{Number(detailsData.discountedPrice || detailsData.regularPrice)}
+                      ৳
+                      {Number(
+                        detailsData.discountedPrice ||
+                          detailsData.regularPrice
+                      )}
                     </h3>
 
                     {discount > 0 && (
@@ -347,7 +363,8 @@ const DetailsProductPage = ({
                     </p>
 
                     <p className="text-sm font-bold text-green-600 dark:text-green-400">
-                      You Save ৳{(regularTotalPrice - totalPrice).toLocaleString("en-IN")}
+                      You Save ৳
+                      {(regularTotalPrice - totalPrice).toLocaleString("en-IN")}
                     </p>
                   </div>
                 )}
@@ -363,6 +380,16 @@ const DetailsProductPage = ({
                 >
                   Checking...
                 </button>
+              ) : !isCustomer ? (
+                <div className="w-full rounded-xl border border-orange-200 bg-orange-50 px-5 py-4 text-center dark:border-orange-900 dark:bg-orange-900/20 sm:w-auto sm:min-w-[300px]">
+                  <p className="font-bold text-orange-700 dark:text-orange-300">
+                    Only Customers Can Add To Cart
+                  </p>
+
+                  <p className="mt-1 text-sm text-orange-600 dark:text-orange-400">
+                    Admin and Manager cannot add products to cart.
+                  </p>
+                </div>
               ) : isOwnProduct ? (
                 <div className="w-full rounded-xl border border-orange-200 bg-orange-50 px-5 py-4 text-center dark:border-orange-900 dark:bg-orange-900/20 sm:w-auto sm:min-w-[300px]">
                   <p className="font-bold text-orange-700 dark:text-orange-300">
