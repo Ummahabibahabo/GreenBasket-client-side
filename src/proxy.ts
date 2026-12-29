@@ -10,27 +10,49 @@ const ROLE_DASHBOARD_MAP: Record<string, string> = {
 };
 
 export async function proxy(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+
+  // Protected routes
+  const isProtectedRoute =
+    pathname.startsWith("/dashboard/") ||
+    pathname.startsWith("/shop/details/");
+
+  // Public routes
+  if (!isProtectedRoute) {
+    return NextResponse.next();
+  }
+
+  // Get session
   const session = await auth.api.getSession({
     headers: request.headers,
   });
 
   const user = session?.user;
 
+  // If user is not logged in
   if (!user) {
-    return NextResponse.redirect(
-      new URL("/login", request.url)
+    const loginUrl = new URL("/login", request.url);
+
+    // Save requested page
+    loginUrl.searchParams.set(
+      "callbackUrl",
+      pathname + request.nextUrl.search
     );
+
+    return NextResponse.redirect(loginUrl);
   }
 
-  const pathname = request.nextUrl.pathname;
-
+  // Dashboard role checking
   if (pathname.startsWith("/dashboard/")) {
     const role = user.role as string;
     const allowedPath = ROLE_DASHBOARD_MAP[role];
 
     if (
       !allowedPath ||
-      !pathname.startsWith(allowedPath + "/")
+      !(
+        pathname === allowedPath ||
+        pathname.startsWith(allowedPath + "/")
+      )
     ) {
       return NextResponse.redirect(
         new URL("/unauthorized", request.url)
@@ -44,9 +66,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/dashboard/:path*",
-    "/shop/:path*",
-    "/payment/success",
-    "/payment/cancel",
-    "/payment/fail",
+    "/shop/details/:path*",
   ],
 };

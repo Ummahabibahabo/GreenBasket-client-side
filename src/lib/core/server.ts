@@ -13,13 +13,15 @@ export const getSession = async () => {
   return session;
 };
 
-export const getToken = async () => { 
+export const getToken = async () => {
   const session = await getSession();
-  if (!session || !session.session?.token) { 
-    redirect("/unauthorized")
+
+  if (!session || !session.session?.token) {
+    redirect("/login");
   }
+
   return session.session.token;
-}
+};
 
 export const authFetch = async (api: string) => { 
   const token = await getToken();
