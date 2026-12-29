@@ -50,7 +50,7 @@ const roleMenus = {
     },
   ],
 
-  user: [
+ customer: [
     {
       title: "Overview",
       href: "/dashboard/customer/overview",

@@ -246,7 +246,7 @@ const RegisterPage = () => {
 
                   <div className="flex-1">
                     <h3 className="font-bold text-[#205D37] dark:text-green-300">
-                      Normal User
+                     customer
                     </h3>
 
                     <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
@@ -257,7 +257,7 @@ const RegisterPage = () => {
                   <input
                     type="radio"
                     name="role"
-                    value="user"
+                    value="customer"
                     required
                     className="h-4 w-4 accent-[#237A45]"
                   />

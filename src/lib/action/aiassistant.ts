@@ -1,11 +1,9 @@
+import { protectedMutation } from "../core/server";
+
 export const askAIAssistant = async (message: string) => {
-  const res = await fetch("/api/ai-assistant", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ message }),
-  });
+  const api = `${process.env.BACKEND_URL}/ai-assistant`;
+
+  const res = await protectedMutation(api, "POST", { message });
 
   const data = await res.json();
 

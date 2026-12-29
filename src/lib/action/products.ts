@@ -1,3 +1,5 @@
+import { authFetch } from "../core/server";
+
 export const getProducts = async () => {
   console.log("BACKEND URL:", process.env.BACKEND_URL);
 
@@ -6,7 +8,8 @@ export const getProducts = async () => {
 };
 
 // details-product
-export const getDetailsProduct = async (id:string) => { 
-  const res = await fetch(`${process.env.BACKEND_URL}/details-product/${id}`);
+export const getDetailsProduct = async (id: string) => { 
+  const api = `${process.env.BACKEND_URL}/details-product/${id}`;
+  const res = await authFetch(api);
   return res.json()
 }

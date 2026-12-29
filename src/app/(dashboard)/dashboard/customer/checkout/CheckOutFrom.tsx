@@ -55,11 +55,6 @@ const CheckoutForm = () => {
       return;
     }
 
-    // Stripe validation
-    if (paymentMethod === "stripe") {
-      toast.error("Stripe payment is not available yet.");
-      return;
-    }
 
     // Checkout data
     const checkoutData = {
@@ -220,31 +215,7 @@ const CheckoutForm = () => {
             </span>
           </label>
 
-          {/* Stripe */}
-          <label className="flex items-center gap-4 border border-gray-200 rounded-xl p-4 cursor-pointer hover:border-green-600 hover:bg-green-50/40 transition">
-
-            <input
-              type="radio"
-              name="paymentMethod"
-              value="stripe"
-              required
-              className="w-4 h-4 accent-green-700"
-            />
-
-            <div className="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center">
-              <FiCreditCard className="text-purple-600" size={24} />
-            </div>
-
-            <div className="flex-1">
-              <h3 className="font-bold text-gray-900">
-                Stripe
-              </h3>
-
-              <p className="text-xs text-gray-500 mt-1">
-                Secure international card payment.
-              </p>
-            </div>
-          </label>
+      
 
         </div>
 

@@ -41,7 +41,7 @@ const DetailsProductPage = ({
   const managerEmail = detailsData.managerEmail?.toLowerCase();
 
   // Only customer can add to cart
-  const isCustomer = user?.role === "user";
+  const isCustomer = user?.role === "customer";
 
   // Check own product
   const isOwnProduct = userEmail === managerEmail;
