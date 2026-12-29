@@ -1,10 +1,17 @@
 import { authFetch } from "../core/server";
 
 export const getProducts = async () => {
-  console.log("BACKEND URL:", process.env.BACKEND_URL);
+  const api = `${process.env.BACKEND_URL}/products`;
 
-  const res = await fetch(`${process.env.BACKEND_URL}/products`);
-  return await res.json();
+  const res = await authFetch(api);
+
+  if (!res.ok) {
+    const error = await res.text();
+    console.error("Products Error:", error);
+    throw new Error(`Products API Error: ${res.status}`);
+  }
+
+  return res.json();
 };
 
 // details-product

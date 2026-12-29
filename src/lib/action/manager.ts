@@ -17,14 +17,18 @@ export const addProduct = async (data: Product) => {
 export const ManagersOwnProduct = async () => {
   const user = await getCurrentUser();
 
-  const api = `${process.env.BACKEND_URL}/my-store/${encodeURIComponent(user.email)}`;
+  if (!user.email) {
+    throw new Error("User email not found");
+  }
+
+  const api = `${process.env.BACKEND_URL}/my-store/${encodeURIComponent(
+    user.email
+  )}`;
 
   console.log("API URL:", api);
 
-  const res = await fetch(api, {
-    method: "GET",
-    cache: "no-store",
-  });
+  // Use authenticated fetch
+  const res = await authFetch(api);
 
   console.log("Status:", res.status);
 
@@ -36,12 +40,11 @@ export const ManagersOwnProduct = async () => {
   console.log("API Response:", text);
 
   if (!res.ok) {
-    throw new Error(`API Error: ${res.status}`);
+    throw new Error(`API Error: ${res.status} - ${text}`);
   }
 
   return JSON.parse(text);
 };
-
 // Get manager's orders
 export const ManagersOrders = async () => {
   const user = await getCurrentUser();

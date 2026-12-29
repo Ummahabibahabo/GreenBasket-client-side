@@ -7,8 +7,8 @@ export const getAllOrders = async () => {
 
   if (!res.ok) {
     const error = await res.text();
-    console.log("All Orders Error:", error);
-    throw new Error(`API Error: ${res.status}`);
+    console.error("All Orders Error:", error);
+    throw new Error(`All Orders API Error: ${res.status}`);
   }
 
   return res.json();
