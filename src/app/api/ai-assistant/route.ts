@@ -4,14 +4,21 @@ export async function POST(req: Request) {
   try {
     const { message } = await req.json();
 
+    const backendUrl = process.env.BACKEND_URL;
+
+    if (!backendUrl) {
+      throw new Error("BACKEND_URL is not configured");
+    }
+
     const res = await fetch(
-      `${process.env.BACKEND_URL}/ai-assistant`,
+      `${backendUrl}/ai-assistant`,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ message }),
+        cache: "no-store",
       }
     );
 
@@ -20,8 +27,9 @@ export async function POST(req: Request) {
     return NextResponse.json(data, {
       status: res.status,
     });
-
   } catch (error) {
+    console.error("AI Assistant API Error:", error);
+
     return NextResponse.json(
       {
         success: false,

@@ -1,14 +1,30 @@
-import { protectedMutation } from "../core/server";
+"use server";
 
 export const askAIAssistant = async (message: string) => {
-  const api = `${process.env.BACKEND_URL}/ai-assistant`;
+  const backendUrl = process.env.BACKEND_URL;
 
-  const res = await protectedMutation(api, "POST", { message });
+  if (!backendUrl) {
+    throw new Error("BACKEND_URL is missing");
+  }
+
+  const res = await fetch(
+    `${backendUrl}/ai-assistant`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ message }),
+      cache: "no-store",
+    }
+  );
 
   const data = await res.json();
 
   if (!res.ok || !data.success) {
-    throw new Error(data.message || "AI Assistant request failed");
+    throw new Error(
+      data.message || "AI Assistant request failed"
+    );
   }
 
   return data;

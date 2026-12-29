@@ -1,7 +1,7 @@
 
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
   FiUser,
@@ -17,17 +17,32 @@ import { toast } from "react-toastify";
 import { getPaymentInformation } from "@/lib/action/payment";
 
 const CheckoutForm = () => {
-  const handleButton = async (e: React.FormEvent<HTMLFormElement>) => {
+  const [loading, setLoading] = useState(false);
+
+  const handleButton = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
     e.preventDefault();
+
+    if (loading) return;
 
     const form = e.currentTarget;
     const formData = new FormData(form);
 
-    const customerName = formData.get("customerName")?.toString().trim();
-    const contactNumber = formData.get("contactNumber")?.toString().trim();
-    const deliveryAddress = formData.get("deliveryAddress")?.toString().trim();
-    const paymentMethod = formData.get("paymentMethod")?.toString();
-    const orderDate = formData.get("orderDate")?.toString();
+    const customerName = formData
+      .get("customerName")?.toString().trim();
+
+    const contactNumber = formData
+      .get("contactNumber")?.toString().trim();
+
+    const deliveryAddress = formData
+      .get("deliveryAddress")?.toString().trim();
+
+    const paymentMethod = formData
+      .get("paymentMethod")?.toString();
+
+    const orderDate = formData
+      .get("orderDate")?.toString();
 
     // Required field validation
     if (
@@ -49,33 +64,40 @@ const CheckoutForm = () => {
       return;
     }
 
-    // Payment validation
-    if (!["sslcommerz", "stripe"].includes(paymentMethod)) {
+    if (paymentMethod !== "sslcommerz") {
       toast.error("Please select a valid payment method.");
       return;
     }
-
 
     // Checkout data
     const checkoutData = {
       customerName,
       contactNumber,
       deliveryAddress,
-      paymentMethod,
       orderDate,
     };
 
-    console.log("Checkout Data:", checkoutData);
+    try {
+      setLoading(true);
 
-    // Get SSLCommerz payment URL
-    const result = await getPaymentInformation(checkoutData);
+      console.log("Checkout Data:", checkoutData);
 
-    console.log("Payment Result:", result);
+      const result = await getPaymentInformation(checkoutData);
 
-    if (result.success && result.url) {
-      window.location.href = result.url;
-    } else {
-      toast.error("Payment initialization failed!");
+      console.log("Payment Result:", result);
+
+      if (result.success && result.url) {
+        window.location.href = result.url;
+        return;
+      }
+
+      toast.error(result.message || "Payment initialization failed!");
+
+    } catch (error) {
+      console.error("Checkout Error:", error);
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -183,41 +205,34 @@ const CheckoutForm = () => {
           </div>
         </div>
 
-        <div className="space-y-4">
+        <label className="flex items-center gap-4 border border-gray-200 rounded-xl p-4 cursor-pointer hover:border-green-600 hover:bg-green-50/40 transition">
 
-          {/* SSLCommerz */}
-          <label className="flex items-center gap-4 border border-gray-200 rounded-xl p-4 cursor-pointer hover:border-green-600 hover:bg-green-50/40 transition">
+          <input
+            type="radio"
+            name="paymentMethod"
+            value="sslcommerz"
+            required
+            className="w-4 h-4 accent-green-700"
+          />
 
-            <input
-              type="radio"
-              name="paymentMethod"
-              value="sslcommerz"
-              required
-              className="w-4 h-4 accent-green-700"
-            />
+          <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center">
+            <FiCreditCard className="text-blue-600" size={24} />
+          </div>
 
-            <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center">
-              <FiCreditCard className="text-blue-600" size={24} />
-            </div>
+          <div className="flex-1">
+            <h3 className="font-bold text-gray-900">
+              SSLCommerz
+            </h3>
 
-            <div className="flex-1">
-              <h3 className="font-bold text-gray-900">
-                SSLCommerz
-              </h3>
+            <p className="text-xs text-gray-500 mt-1">
+              Cards, bKash, Nagad and Internet Banking.
+            </p>
+          </div>
 
-              <p className="text-xs text-gray-500 mt-1">
-                Cards, bKash, Nagad and Internet Banking.
-              </p>
-            </div>
-
-            <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-3 py-1 rounded-full">
-              Popular
-            </span>
-          </label>
-
-      
-
-        </div>
+          <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-3 py-1 rounded-full">
+            Popular
+          </span>
+        </label>
 
         <div className="flex items-center gap-2 mt-6 text-gray-500 text-sm">
           <FiLock className="text-green-700" />
@@ -238,10 +253,11 @@ const CheckoutForm = () => {
 
         <button
           type="submit"
-          className="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2 transition shadow-lg shadow-green-100"
+          disabled={loading}
+          className="w-full bg-green-700 hover:bg-green-800 disabled:bg-gray-400 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2 transition shadow-lg shadow-green-100"
         >
-          Proceed to Payment
-          <FiArrowRight />
+          {loading ? "Processing Payment..." : "Proceed to Payment"}
+          {!loading && <FiArrowRight />}
         </button>
 
       </div>
@@ -251,3 +267,4 @@ const CheckoutForm = () => {
 };
 
 export default CheckoutForm;
+
